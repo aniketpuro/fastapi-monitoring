@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: fastapi-alerts
+  namespace: monitoring
+  labels:
+    release: my-release
+spec:
+  groups:
+  - name: fastapi.rules
+    rules:
+    - alert: FastApiAppDown
+      expr: up{job="fastapi-service"} == 0 or absent(up{job="fastapi-service"})
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: "FastAPI App is down on Aniket's Cluster!"
+        description: "The FastAPI pod has been down or is completely missing for more than 1 minute."
